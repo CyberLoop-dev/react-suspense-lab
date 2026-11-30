@@ -1,15 +1,14 @@
 import { lazy, Suspense, useState } from "react";
 
-const LazyPanel = lazy(() => new Promise<{ default: React.ComponentType }>((resolve) => {
-  window.setTimeout(() => {
-    import("./LazyPanel").then((module) => resolve({ default: module.default }));
-  }, 650);
-}));
+const LazyPanel = lazy(async () => {
+  await new Promise<void>((resolve) => window.setTimeout(resolve, 650));
+  return import("./LazyPanel");
+});
 
 export default function App() {
   const [visible, setVisible] = useState(false);
   return <main className="shell">
-    <header><p className="eyebrow">REACT / CONCURRENT UI CONCEPTS</p><h1>Suspense Lab</h1><p>Trigger a lazy component and watch React render a fallback while the module loads.</p></header>
+    <header><p className="eyebrow">REACT / CONCURRENT UI CONCEPTS</p><h1>Suspense Lab</h1><p>Trigger a lazy component and watch React render a fallback while its module loads.</p></header>
     <section className="panel">
       <div className="actions"><button onClick={() => setVisible(true)}>Load lazy panel</button><button className="secondary" onClick={() => setVisible(false)}>Hide panel</button></div>
       {!visible && <div className="empty">The lazy component has not been requested yet.</div>}
